@@ -103,12 +103,78 @@ router.post("/", async (req, res) => {
 
 router.put("/:id", async (req, res) => {
   try {
+    const allowedFields = ["company", "role", "location", "date", "status"];
+    const updates = req.body;
+
+    if (
+      !updates ||
+      typeof updates !== "object" ||
+      Array.isArray(updates) ||
+      Object.keys(updates).length === 0 ||
+      Object.keys(updates).some((field) => !allowedFields.includes(field))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide valid job fields",
+      });
+    }
+
+    for (const field of ["company", "role", "location"]) {
+      if (
+        Object.hasOwn(updates, field) &&
+        (typeof updates[field] !== "string" || !updates[field].trim())
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `${field} must be a non-empty string`,
+        });
+      }
+    }
+
+    if (Object.hasOwn(updates, "date")) {
+      const date = updates.date;
+      const parsedDate =
+        typeof date === "string" &&
+        /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+      const parsedDateValue = parsedDate
+        ? new Date(`${date}T00:00:00.000Z`)
+        : null;
+
+      if (
+        !parsedDateValue ||
+        Number.isNaN(parsedDateValue.getTime()) ||
+        parsedDateValue.toISOString().slice(0, 10) !== date
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "date must be a valid YYYY-MM-DD date",
+        });
+      }
+    }
+
+    if (
+      Object.hasOwn(updates, "status") &&
+      !["Applied", "Interview", "Selected", "Rejected"].includes(updates.status)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "status must be a valid application status",
+      });
+    }
+
+    const validatedUpdates = Object.fromEntries(
+      Object.entries(updates).map(([field, value]) => [
+        field,
+        typeof value === "string" ? value.trim() : value,
+      ])
+    );
+
     const updatedJob = await Job.findOneAndUpdate(
       {
         _id: req.params.id,
         user: req.userId,
       },
-      req.body,
+      validatedUpdates,
       {
         new: true,
         runValidators: true,
