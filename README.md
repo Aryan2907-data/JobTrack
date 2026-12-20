@@ -1,76 +1,94 @@
-
 # JobTrack – Job Application Management System
 
-JobTrack is a full-stack web application that helps users organize, track, and manage their job applications from a single dashboard.
+JobTrack is a full-stack web application designed to help users organize, track, and manage their job applications through a personalized dashboard.
+
+It provides secure authentication, job application management, status tracking, search, filtering, and dashboard statistics.
+
+## Live Demo
+
+- **Frontend:** https://job-track-mdsmv5fbk-aryan2907-datas-projects.vercel.app/
+- **Backend API:** https://jobtrack-backend-1s67.onrender.com/
 
 ## Features
 
-- User Registration and Login
-- Secure Authentication using JWT
-- Password Hashing using bcrypt
-- Personalized Dashboard
-- Add, View, Edit and Delete Job Applications
-- Track Application Status:
+### Authentication
+- User registration and login.
+- JWT-based authentication.
+- Password hashing using bcryptjs.
+- Protected API routes.
+- User-specific data access.
+
+### Job Management
+- Add new job applications.
+- View all personal applications.
+- Edit existing applications.
+- Delete applications.
+- Track application status:
   - Applied
   - Interview
   - Selected
   - Rejected
-- Search and Filter Job Applications
-- Dashboard Statistics
-- User-specific Data Isolation
-- Persistent Data Storage using MongoDB
 
-## Tech Stack
+### Dashboard
+- Application statistics.
+- Search job applications.
+- Filter applications by status.
+- Personalized application dashboard.
 
-### Frontend
-- React.js
-- JavaScript
-- Tailwind CSS
-- Axios
-- Lucide React
+### Security and Validation
+- JWT verification middleware.
+- Job records scoped to authenticated users.
+- Update-field allowlisting.
+- Validation of job fields, dates, and statuses.
+- Protection against unauthorized ownership-field modification.
 
-### Backend
-- Node.js
-- Express.js
-- REST APIs
-- JSON Web Token (JWT)
-- bcryptjs
+## Technology Stack
 
-### Database
-- MongoDB
-- MongoDB Atlas
-- Mongoose
-
-### Tools
-- Git
-- GitHub
-- VS Code
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript, Tailwind CSS |
+| API Communication | Axios |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Deployment | Vercel, Render |
+| Development Tools | Git, GitHub, VS Code, Postman |
 
 ## Project Structure
 
 ```text
 JobTrack/
 ├── backend/
+│   ├── controllers/
 │   ├── middleware/
+│   │   └── authMiddleware.js
 │   ├── models/
+│   │   ├── Job.js
+│   │   └── users.js
 │   ├── routes/
-│   ├── .env
-│   ├── package.json
-│   └── server.js
+│   │   ├── authRoutes.js
+│   │   └── jobRoutes.js
+│   ├── server.js
+│   └── package.json
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── api/
+│   │   ├── API/
+│   │   │   └── axios.js
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── pages/
 │   │   ├── App.jsx
-│   │   └── ...
+│   │   └── main.jsx
 │   └── package.json
 │
-└── .gitignore
+├── .gitignore
+└── README.md
 ```
 
 ## Installation and Setup
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Aryan2907-data/JobTrack.git
@@ -84,7 +102,7 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder:
+Create a `.env` file inside the backend directory:
 
 ```env
 PORT=5000
@@ -98,6 +116,8 @@ Start the backend:
 npm run dev
 ```
 
+The backend runs on `http://localhost:5000` by default.
+
 ### 3. Frontend Setup
 
 Open another terminal:
@@ -108,27 +128,67 @@ npm install
 npm run dev
 ```
 
+The frontend development server will start using Vite.
+
+**Note:** The current Axios configuration points to the deployed Render backend. To use a locally running backend, update the `baseURL` in `frontend/src/API/axios.js` to `http://localhost:5000/api`.
+
+## REST API Endpoints
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/signup` | Register a user |
+| POST | `/api/auth/login` | Authenticate a user |
+
+### Job Applications
+
+All job routes require a valid JWT Bearer token.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/jobs` | Get user's jobs |
+| GET | `/api/jobs/:id` | Get a specific job |
+| POST | `/api/jobs` | Create a job |
+| PUT | `/api/jobs/:id` | Update a job |
+| DELETE | `/api/jobs/:id` | Delete a job |
+
 ## Authentication and Security
 
-- JWT-based authentication for protected routes.
-- Passwords are hashed before storing them in MongoDB.
-- Middleware verifies user authentication.
-- Users can access only their own job applications.
+1. Passwords are hashed using bcryptjs before being stored.
+2. JWT tokens are generated after successful login.
+3. Authentication middleware verifies tokens on protected routes.
+4. Job operations are restricted to the authenticated user's records.
+5. Job update requests accept only approved fields.
+6. Invalid application statuses and dates are rejected.
+7. Attempts to modify the job ownership field are rejected.
+
+## Testing
+
+The application has been tested using Postman and manual frontend testing.
+
+Security and API checks include:
+
+- Successful authenticated job retrieval.
+- Invalid job status rejection.
+- Unauthorized ownership-field modification rejection.
+- Cross-user job access protection.
+- Valid job creation and update operations.
 
 ## Future Improvements
 
-- Job application reminders
-- Resume management
-- Interview scheduling
-- Advanced analytics
-- Cloud deployment
+- Job application reminders.
+- Resume management.
+- Interview scheduling.
+- Advanced analytics.
+- Automated testing.
 
 ## Author
 
 **Aryan Shukla**
 
-GitHub: [Aryan2907-data](https://github.com/Aryan2907-data)
+GitHub: https://github.com/Aryan2907-data
 
 ---
 
-Built to make job application tracking easier and more organized.
+*JobTrack – Making job application tracking easier and more organized.*
